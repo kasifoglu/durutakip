@@ -292,7 +292,8 @@ footer {
   margin-bottom:9px;
 }
 
-.modal input {
+.modal input,
+.modal select {
   width:100%;
   border:1px solid var(--border);
   background:var(--bg);
@@ -305,7 +306,10 @@ footer {
   font-family:inherit;
 }
 
-.modal input:focus { border-color:#a8c9b7; }
+.modal input:focus,
+.modal select:focus {
+  border-color:#a8c9b7;
+}
 
 /* iOS yerel saat seçici */
 
@@ -318,9 +322,15 @@ footer {
   cursor:pointer;
 }
 
-.modal input[type="number"] {
+/* iOS yerel kaydırmalı dakika seçici */
+
+.modal select {
+  min-height:54px;
   appearance:auto;
-  -webkit-appearance:none;
+  -webkit-appearance:auto;
+  color-scheme:light;
+  font-size:19px;
+  cursor:pointer;
 }
 
 .duration-hint {
@@ -417,7 +427,7 @@ footer {
     <strong>İdrar</strong>
   </button>
   <button class="action stool" onclick="openModal('stool')">
-    <span class="symbol">♡</span>
+    <span class="symbol">💩</span>
     <strong>Kaka</strong>
   </button>
 </div>
@@ -440,7 +450,7 @@ footer {
 
 <div class="section">
   <div class="section-head">
-    <div class="section-title">♡ Kaka kayıtları</div>
+    <div class="section-title">💩 Kaka kayıtları</div>
     <div class="section-count" id="stoolTotal">0 kayıt</div>
   </div>
   <div id="stoolRecords"></div>
@@ -472,17 +482,11 @@ footer {
 
     <div id="durationArea" style="display:none">
       <label for="durationInput">Beslenme süresi (dakika)</label>
-      <input
-        type="number"
-        id="durationInput"
-        inputmode="numeric"
-        min="1"
-        max="300"
-        step="1"
-        placeholder="Örn. 25"
-      >
+      <select id="durationInput" required>
+        <option value="" disabled selected>Süre seçin</option>
+      </select>
       <div class="duration-hint">
-        Emzirmenin toplam süresini dakika olarak girin.
+        Emzirmenin toplam süresini dakika olarak seçin.
       </div>
     </div>
 
@@ -518,9 +522,20 @@ const types = {
   stool: {
     title:"Kaka kaydı",
     description:"Kaka saatini seçin.",
-    icon:"♡"
+    icon:"💩"
   }
 };
+
+/* 1-60 dakika seçeneklerini oluştur */
+
+const durationInput = document.getElementById("durationInput");
+
+for(let i = 1; i <= 60; i++) {
+  const option = document.createElement("option");
+  option.value = String(i);
+  option.textContent = `${i} dakika`;
+  durationInput.appendChild(option);
+}
 
 function localDate(date) {
   const y = date.getFullYear();
@@ -596,7 +611,6 @@ function openModal(type) {
   timeInput.value = time;
 
   const durationArea = document.getElementById("durationArea");
-  const durationInput = document.getElementById("durationInput");
 
   if(type === "feed") {
     durationArea.style.display = "block";
@@ -607,15 +621,15 @@ function openModal(type) {
 
   document.getElementById("modalBg").classList.add("open");
 
-  // Önce yerel saat seçiciyi kullanıcı etkileşimiyle açmaya hazırla.
+  // Yerel saat seçiciyi açmaya hazırla.
   setTimeout(() => {
     timeInput.focus();
+
     if(typeof timeInput.showPicker === "function") {
       try {
         timeInput.showPicker();
       } catch(e) {
-        // Bazı tarayıcılar otomatik açılmasına izin vermez.
-        // Kullanıcı saat alanına dokunarak yerel seçiciyi açabilir.
+        // Kullanıcı saat alanına dokunarak seçiciyi açabilir.
       }
     }
   },150);
@@ -640,11 +654,11 @@ function saveRecord() {
   let duration = null;
 
   if(activeType === "feed") {
-    const value = document.getElementById("durationInput").value;
+    const value = durationInput.value;
 
     if(value === "" || !Number.isInteger(Number(value)) ||
-       Number(value) < 1 || Number(value) > 300) {
-      alert("Lütfen beslenme süresini 1-300 dakika arasında girin.");
+       Number(value) < 1 || Number(value) > 60) {
+      alert("Lütfen beslenme süresini 1-60 dakika arasında seçin.");
       return;
     }
 
