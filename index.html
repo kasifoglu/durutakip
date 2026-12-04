@@ -1,1 +1,762 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f6">
+<title>Duru Baby Tracker ♡</title>
+
+<style>
+:root {
+  --bg: #f8f8f6;
+  --white: #ffffff;
+  --text: #303a35;
+  --muted: #929a94;
+  --green: #e5f1eb;
+  --green-dark: #478773;
+  --blue: #e8f0f8;
+  --blue-dark: #628bb5;
+  --peach: #f8ebe4;
+  --peach-dark: #bd8565;
+  --border: #eeefeb;
+  --shadow: 0 4px 20px rgba(40,55,45,.045);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  padding: 0 18px calc(35px + env(safe-area-inset-bottom));
+}
+
+.app {
+  max-width: 500px;
+  margin: auto;
+}
+
+header {
+  padding: 28px 2px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -1.3px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+.heart {
+  font-size: 27px;
+  color: #d69b91;
+}
+
+.datebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow);
+  margin-bottom: 17px;
+}
+
+.datebar button {
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  color: var(--text);
+  padding: 0 8px;
+}
+
+.date-info {
+  text-align: center;
+  flex: 1;
+}
+
+.date-info strong {
+  font-size: 14px;
+  display: block;
+}
+
+.date-info small {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  display: block;
+}
+
+.date-input {
+  width: 28px;
+  opacity: 0;
+  position: absolute;
+  pointer-events: none;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin-bottom: 19px;
+}
+
+.stat {
+  background: white;
+  border-radius: 17px;
+  padding: 17px 8px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.stat .number {
+  font-size: 29px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.stat .label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.stat.feed .number { color: var(--green-dark); }
+.stat.urine .number { color: var(--blue-dark); }
+.stat.stool .number { color: var(--peach-dark); }
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.action {
+  border: none;
+  border-radius: 17px;
+  padding: 17px 4px;
+  cursor: pointer;
+  font: inherit;
+  transition: transform .12s;
+}
+
+.action:active { transform: scale(.96); }
+
+.action .symbol {
+  font-size: 25px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.action strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.action.feed { background: var(--green); color: #397b68; }
+.action.urine { background: var(--blue); color: #567fa8; }
+.action.stool { background: var(--peach); color: #ad795d; }
+
+.section {
+  background: white;
+  border-radius: 19px;
+  padding: 17px;
+  margin-bottom: 13px;
+  box-shadow: var(--shadow);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.section-count {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.record {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.record:first-of-type { border-top: none; }
+
+.record-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.record-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.record-icon.feed { background: var(--green); }
+.record-icon.urine { background: var(--blue); }
+.record-icon.stool { background: var(--peach); }
+
+.record-time {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.record-detail {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.record-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.interval {
+  font-size: 10px;
+  color: var(--green-dark);
+  background: #f0f6f2;
+  padding: 6px 8px;
+  border-radius: 9px;
+}
+
+.delete {
+  border: none;
+  background: transparent;
+  color: #c4c9c4;
+  font-size: 17px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 19px 5px;
+}
+
+footer {
+  text-align: center;
+  color: #adb3ae;
+  font-size: 10px;
+  padding: 16px 0;
+}
+
+/* MODAL */
+
+.modal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(30,40,34,.35);
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-bg.open { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 500px;
+  background: white;
+  padding: 25px 23px calc(25px + env(safe-area-inset-bottom));
+  border-radius: 25px 25px 0 0;
+  animation: slide .2s ease;
+}
+
+@keyframes slide {
+  from { transform: translateY(30px); opacity: .5; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal h2 {
+  font-size: 19px;
+  margin: 0 0 7px;
+}
+
+.modal p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.modal label {
+  font-size: 12px;
+  font-weight: 650;
+  display: block;
+  margin-bottom: 9px;
+}
+
+.modal input {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 13px;
+  padding: 15px;
+  font-size: 21px;
+  color: var(--text);
+  outline: none;
+  margin-bottom: 18px;
+}
+
+.modal input:focus { border-color: #a8c9b7; }
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-buttons button {
+  flex: 1;
+  padding: 15px;
+  border: none;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cancel { background: #f1f2ef; color: #777; }
+.save { background: #477e6c; color: white; }
+
+.toast {
+  position: fixed;
+  bottom: calc(25px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #303a35;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 12px;
+  display: none;
+  z-index: 20;
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+  body { padding-top: 20px; }
+  .modal-bg { align-items: center; }
+  .modal { border-radius: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div>
+    <div class="logo">Duru <span style="color:#d69b91">♡</span></div>
+    <div class="subtitle">BABY TRACKER</div>
+  </div>
+  <div class="heart">✿</div>
+</header>
+
+<div class="datebar">
+  <button onclick="changeDay(-1)">‹</button>
+  <div class="date-info">
+    <strong id="dateTitle">Bugün</strong>
+    <small id="dateSubtitle">Günlük takip</small>
+  </div>
+  <button onclick="changeDay(1)">›</button>
+  <button onclick="openCalendar()" aria-label="Takvim">▦</button>
+  <input type="date" id="calendar" class="date-input"
+    onchange="selectDate(this.value)">
+</div>
+
+<div class="summary">
+  <div class="stat feed">
+    <div class="number" id="feedCount">0</div>
+    <div class="label">Beslenme</div>
+  </div>
+  <div class="stat urine">
+    <div class="number" id="urineCount">0</div>
+    <div class="label">İdrar</div>
+  </div>
+  <div class="stat stool">
+    <div class="number" id="stoolCount">0</div>
+    <div class="label">Kaka</div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="action feed" onclick="openModal('feed')">
+    <span class="symbol">🍼</span>
+    <strong>Beslenme</strong>
+  </button>
+  <button class="action urine" onclick="openModal('urine')">
+    <span class="symbol">💧</span>
+    <strong>İdrar</strong>
+  </button>
+  <button class="action stool" onclick="openModal('stool')">
+    <span class="symbol">♡</span>
+    <strong>Kaka</strong>
+  </button>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">🍼 Beslenme kayıtları</div>
+    <div class="section-count" id="feedTotal">0 kayıt</div>
+  </div>
+  <div id="feedRecords"></div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">💧 İdrar kayıtları</div>
+    <div class="section-count" id="urineTotal">0 kayıt</div>
+  </div>
+  <div id="urineRecords"></div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">♡ Kaka kayıtları</div>
+    <div class="section-count" id="stoolTotal">0 kayıt</div>
+  </div>
+  <div id="stoolRecords"></div>
+</div>
+
+<footer>
+  Duru için sevgiyle hazırlandı ♡
+  <br><br>
+  Kayıtlar bu cihazın tarayıcısında saklanır.
+</footer>
+
+</div>
+
+<!-- KAYIT PENCERESİ -->
+
+<div class="modal-bg" id="modalBg" onclick="outsideClose(event)">
+  <div class="modal">
+    <h2 id="modalTitle">Kayıt ekle</h2>
+    <p id="modalDescription">Kayıt saatini girin.</p>
+
+    <label for="timeInput">Saat (SS:DD)</label>
+    <input
+      type="text"
+      id="timeInput"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="5"
+      placeholder="Örn. 14:30"
+    >
+
+    <div class="modal-buttons">
+      <button class="cancel" onclick="closeModal()">Vazgeç</button>
+      <button class="save" onclick="saveRecord()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+const STORAGE_KEY = "duru_baby_tracker_v1";
+
+let records = loadRecords();
+let selectedDate = localDate(new Date());
+let activeType = "feed";
+
+const types = {
+  feed: {
+    title: "Beslenme kaydı",
+    description: "Beslenme saatini girin.",
+    icon: "🍼"
+  },
+  urine: {
+    title: "İdrar kaydı",
+    description: "İdrar saatini girin.",
+    icon: "💧"
+  },
+  stool: {
+    title: "Kaka kaydı",
+    description: "Kaka saatini girin.",
+    icon: "♡"
+  }
+};
+
+function localDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function loadRecords() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch(e) {
+    alert("Kayıtlar kaydedilemedi. Tarayıcı depolama alanını kontrol edin.");
+  }
+}
+
+function openCalendar() {
+  const cal = document.getElementById("calendar");
+  cal.value = selectedDate;
+  if (typeof cal.showPicker === "function") {
+    cal.showPicker();
+  } else {
+    cal.click();
+  }
+}
+
+function selectDate(value) {
+  if (!value) return;
+  selectedDate = value;
+  render();
+}
+
+function changeDay(amount) {
+  const d = new Date(selectedDate + "T12:00:00");
+  d.setDate(d.getDate() + amount);
+  selectedDate = localDate(d);
+  render();
+}
+
+function formatDate(date) {
+  const d = new Date(date + "T12:00:00");
+  return d.toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+function openModal(type) {
+  activeType = type;
+  const info = types[type];
+
+  document.getElementById("modalTitle").textContent = info.title;
+  document.getElementById("modalDescription").textContent = info.description;
+
+  const now = new Date();
+  const isToday = selectedDate === localDate(now);
+  const time = isToday
+    ? `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`
+    : "12:00";
+
+  document.getElementById("timeInput").value = time;
+  document.getElementById("modalBg").classList.add("open");
+
+  setTimeout(() => {
+    const input = document.getElementById("timeInput");
+    input.focus();
+    input.select();
+  }, 150);
+}
+
+function closeModal() {
+  document.getElementById("modalBg").classList.remove("open");
+}
+
+function outsideClose(event) {
+  if (event.target.id === "modalBg") closeModal();
+}
+
+document.getElementById("timeInput").addEventListener("input", function() {
+  let value = this.value.replace(/\D/g, "").slice(0,4);
+  if (value.length > 2) {
+    value = value.slice(0,2) + ":" + value.slice(2);
+  }
+  this.value = value;
+});
+
+function saveRecord() {
+  const time = document.getElementById("timeInput").value.trim();
+
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    alert("Lütfen geçerli bir saat girin. Örnek: 14:30");
+    return;
+  }
+
+  const id = (typeof crypto !== "undefined" && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : String(Date.now()) + Math.random();
+
+  records.push({
+    id,
+    type: activeType,
+    date: selectedDate,
+    time,
+    created: Date.now()
+  });
+
+  saveStorage();
+  closeModal();
+  render();
+  showToast("Kayıt başarıyla eklendi ♡");
+}
+
+function deleteRecord(id) {
+  if (!confirm("Bu kaydı silmek istiyor musunuz?")) return;
+  records = records.filter(r => r.id !== id);
+  saveStorage();
+  render();
+  showToast("Kayıt silindi");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => {
+    toast.style.display = "none";
+  }, 2000);
+}
+
+function getRecords(type) {
+  return records
+    .filter(r => r.date === selectedDate && r.type === type)
+    .sort((a,b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id));
+}
+
+function intervalText(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+
+  if (hours > 0 && mins > 0) return `${hours} sa. ${mins} dk.`;
+  if (hours > 0) return `${hours} sa.`;
+  return `${mins} dk.`;
+}
+
+function renderSection(type) {
+  const items = getRecords(type);
+  const container = document.getElementById(type + "Records");
+  const total = document.getElementById(type + "Total");
+
+  total.textContent = `${items.length} kayıt`;
+
+  if (items.length === 0) {
+    container.innerHTML = '<div class="empty">Henüz kayıt bulunmuyor.</div>';
+    return;
+  }
+
+  container.innerHTML = items.map((r,index) => {
+    let interval = "";
+
+    if (type === "feed" && index > 0) {
+      const previous = items[index-1];
+      const [h1,m1] = previous.time.split(":").map(Number);
+      const [h2,m2] = r.time.split(":").map(Number);
+
+      const diff = (h2*60+m2) - (h1*60+m1);
+
+      if (diff >= 0) {
+        interval = `<span class="interval">${intervalText(diff)}</span>`;
+      }
+    }
+
+    const detail = type === "feed" && index === 0
+      ? "Günün ilk beslenme kaydı"
+      : type === "feed"
+        ? "Önceki beslenmeden sonra"
+        : "Günlük kayıt";
+
+    return `
+      <div class="record">
+        <div class="record-left">
+          <div class="record-icon ${type}">${types[type].icon}</div>
+          <div>
+            <div class="record-time">${r.time}</div>
+            <div class="record-detail">${detail}</div>
+          </div>
+        </div>
+        <div class="record-right">
+          ${interval}
+          <button class="delete" onclick="deleteRecord('${r.id}')" aria-label="Kaydı sil">×</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function render() {
+  const today = localDate(new Date());
+  const title = document.getElementById("dateTitle");
+
+  if (selectedDate === today) {
+    title.textContent = "Bugün";
+  } else {
+    title.textContent = formatDate(selectedDate);
+  }
+
+  document.getElementById("dateSubtitle").textContent =
+    formatDate(selectedDate);
+
+  document.getElementById("feedCount").textContent =
+    getRecords("feed").length;
+
+  document.getElementById("urineCount").textContent =
+    getRecords("urine").length;
+
+  document.getElementById("stoolCount").textContent =
+    getRecords("stool").length;
+
+  renderSection("feed");
+  renderSection("urine");
+  renderSection("stool");
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") closeModal();
+
+  if (e.key === "Enter" &&
+      document.getElementById("modalBg").classList.contains("open")) {
+    saveRecord();
+  }
+});
+
+render();
+
+</script>
+
+</body>
+</html>
