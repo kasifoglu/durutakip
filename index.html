@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -25,6 +24,8 @@
   --blue-dark:#628bb5;
   --peach:#f8ebe4;
   --peach-dark:#bd8565;
+  --lav:#eeeaf6;
+  --lav-dark:#7566a8;
   --border:#eeefeb;
   --shadow:0 4px 20px rgba(40,55,45,.045);
 }
@@ -108,15 +109,15 @@ header {
 
 .summary {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
   margin-bottom:19px;
 }
 
 .stat {
   background:white;
   border-radius:17px;
-  padding:17px 8px;
+  padding:17px 4px;
   text-align:center;
   box-shadow:var(--shadow);
 }
@@ -125,24 +126,32 @@ header {
   font-size:29px;
   font-weight:700;
   margin-bottom:4px;
+  min-height:35px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
 }
+
+.stat.sleep .number { font-size:19px; }
 
 .stat .label { font-size:11px; color:var(--muted); }
 .stat.feed .number { color:var(--green-dark); }
+.stat.sleep .number { color:var(--lav-dark); }
 .stat.urine .number { color:var(--blue-dark); }
 .stat.stool .number { color:var(--peach-dark); }
 
 .actions {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
   margin-bottom:22px;
 }
 
 .action {
   border:0;
   border-radius:17px;
-  padding:17px 4px;
+  padding:17px 2px;
   cursor:pointer;
   font:inherit;
 }
@@ -157,6 +166,7 @@ header {
 
 .action strong { font-size:12px; font-weight:650; }
 .action.feed { background:var(--green); color:#397b68; }
+.action.sleep { background:var(--lav); color:#6657a0; }
 .action.urine { background:var(--blue); color:#567fa8; }
 .action.stool { background:var(--peach); color:#ad795d; }
 
@@ -177,6 +187,14 @@ header {
 
 .section-title { font-size:14px; font-weight:700; }
 .section-count { font-size:11px; color:var(--muted); }
+
+.side-tally {
+  display:none;
+  gap:8px;
+  margin:-2px 0 10px;
+}
+
+.side-tally.show { display:flex; }
 
 .record {
   display:flex;
@@ -206,10 +224,18 @@ header {
 }
 
 .record-icon.feed { background:var(--green); }
+.record-icon.sleep { background:var(--lav); }
 .record-icon.urine { background:var(--blue); }
 .record-icon.stool { background:var(--peach); }
 
-.record-time { font-size:14px; font-weight:650; }
+.record-time {
+  font-size:14px;
+  font-weight:650;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
 
 .record-detail {
   font-size:10px;
@@ -231,6 +257,23 @@ header {
   border-radius:9px;
   white-space:nowrap;
 }
+
+.interval.sleep {
+  color:var(--lav-dark);
+  background:var(--lav);
+  font-weight:650;
+}
+
+.chip {
+  font-size:10px;
+  font-weight:650;
+  padding:3px 8px;
+  border-radius:8px;
+  white-space:nowrap;
+}
+
+.chip.left { background:var(--blue); color:var(--blue-dark); }
+.chip.right { background:var(--peach); color:var(--peach-dark); }
 
 .delete {
   border:0;
@@ -272,6 +315,8 @@ footer {
 .modal {
   width:100%;
   max-width:500px;
+  max-height:100%;
+  overflow-y:auto;
   background:white;
   padding:25px 23px calc(25px + env(safe-area-inset-bottom));
   border-radius:25px 25px 0 0;
@@ -346,6 +391,63 @@ footer {
   margin-bottom:17px;
 }
 
+/* Meme seçici */
+
+.side-picker {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.side-picker + .duration-hint { margin-top:-8px; }
+
+.side-btn {
+  border:2px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  border-radius:13px;
+  padding:15px 8px;
+  font:inherit;
+  font-size:14px;
+  font-weight:650;
+  cursor:pointer;
+}
+
+.side-btn.active.left {
+  background:var(--blue);
+  border-color:var(--blue-dark);
+  color:var(--blue-dark);
+}
+
+.side-btn.active.right {
+  background:var(--peach);
+  border-color:var(--peach-dark);
+  color:var(--peach-dark);
+}
+
+/* Uyku önizleme */
+
+.sleep-preview {
+  background:var(--lav);
+  color:var(--lav-dark);
+  border-radius:13px;
+  padding:13px 14px;
+  font-size:13px;
+  font-weight:650;
+  margin-top:-4px;
+  margin-bottom:18px;
+  text-align:center;
+}
+
+.sleep-preview small {
+  display:block;
+  font-weight:500;
+  font-size:10px;
+  margin-top:4px;
+  opacity:.85;
+}
+
 .modal-buttons { display:flex; gap:10px; }
 
 .modal-buttons button {
@@ -413,6 +515,10 @@ footer {
     <div class="number" id="feedCount">0</div>
     <div class="label">Beslenme</div>
   </div>
+  <div class="stat sleep">
+    <div class="number" id="sleepTotalStat">0</div>
+    <div class="label">Uyku</div>
+  </div>
   <div class="stat urine">
     <div class="number" id="urineCount">0</div>
     <div class="label">İdrar</div>
@@ -427,6 +533,10 @@ footer {
   <button class="action feed" onclick="openModal('feed')">
     <span class="symbol">🍼</span>
     <strong>Beslenme</strong>
+  </button>
+  <button class="action sleep" onclick="openModal('sleep')">
+    <span class="symbol">😴</span>
+    <strong>Uyku</strong>
   </button>
   <button class="action urine" onclick="openModal('urine')">
     <span class="symbol">💧</span>
@@ -443,7 +553,17 @@ footer {
     <div class="section-title">🍼 Beslenme kayıtları</div>
     <div class="section-count" id="feedTotal">0 kayıt</div>
   </div>
+  <div class="side-tally" id="feedSides"></div>
   <div id="feedRecords"></div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">😴 Uyku kayıtları</div>
+    <div class="section-count" id="sleepTotal">0 kayıt</div>
+  </div>
+  <div class="side-tally" id="sleepSummary"></div>
+  <div id="sleepRecords"></div>
 </div>
 
 <div class="section">
@@ -478,14 +598,30 @@ footer {
     <h2 id="modalTitle">Kayıt ekle</h2>
     <p id="modalDescription">Kayıt bilgilerini girin.</p>
 
-    <label for="timeInput">Saat</label>
-    <input
-      type="time"
-      id="timeInput"
-      step="60"
-      required
-    >
+    <!-- Saat (beslenme, idrar, kaka) -->
+    <div id="timeArea">
+      <label for="timeInput">Saat</label>
+      <input
+        type="time"
+        id="timeInput"
+        step="60"
+        required
+      >
+    </div>
 
+    <!-- Meme seçimi (beslenme) -->
+    <div id="sideArea" style="display:none">
+      <label>Hangi meme?</label>
+      <div class="side-picker">
+        <button type="button" class="side-btn left" id="sideLeft"
+          onclick="pickSide('left')">Sol meme</button>
+        <button type="button" class="side-btn right" id="sideRight"
+          onclick="pickSide('right')">Sağ meme</button>
+      </div>
+      <div class="duration-hint" id="sideHint"></div>
+    </div>
+
+    <!-- Süre (beslenme) -->
     <div id="durationArea" style="display:none">
       <label for="durationInput">Beslenme süresi (dakika)</label>
       <select id="durationInput" required>
@@ -494,6 +630,19 @@ footer {
       <div class="duration-hint">
         Emzirmenin toplam süresini dakika olarak seçin.
       </div>
+    </div>
+
+    <!-- Uyku -->
+    <div id="sleepArea" style="display:none">
+      <label for="sleepStart">Uykuya daldığı saat</label>
+      <input type="time" id="sleepStart" step="60" required
+        oninput="updateSleepPreview()" onchange="updateSleepPreview()">
+
+      <label for="sleepEnd">Uyandığı saat</label>
+      <input type="time" id="sleepEnd" step="60" required
+        oninput="updateSleepPreview()" onchange="updateSleepPreview()">
+
+      <div class="sleep-preview" id="sleepPreview"></div>
     </div>
 
     <div class="modal-buttons">
@@ -513,12 +662,18 @@ const STORAGE_KEY = "duru_baby_tracker_v1";
 let records = loadRecords();
 let selectedDate = localDate(new Date());
 let activeType = "feed";
+let selectedSide = null;
 
 const types = {
   feed: {
     title:"Beslenme kaydı",
-    description:"Beslenme saatini ve süresini girin.",
+    description:"Beslenme saatini, memeyi ve süreyi girin.",
     icon:"🍼"
+  },
+  sleep: {
+    title:"Uyku kaydı",
+    description:"Uykuya dalma ve uyanma saatini girin.",
+    icon:"😴"
   },
   urine: {
     title:"İdrar kaydı",
@@ -532,6 +687,8 @@ const types = {
   }
 };
 
+const sideLabels = { left:"Sol meme", right:"Sağ meme" };
+
 /* 1-60 dakika seçeneklerini oluştur */
 
 const durationInput = document.getElementById("durationInput");
@@ -543,11 +700,32 @@ for(let i = 1; i <= 60; i++) {
   durationInput.appendChild(option);
 }
 
+/* ---------- Yardımcı fonksiyonlar ---------- */
+
 function localDate(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth()+1).padStart(2,"0");
   const d = String(date.getDate()).padStart(2,"0");
   return `${y}-${m}-${d}`;
+}
+
+function nextDate(dateStr) {
+  const d = new Date(dateStr+"T12:00:00");
+  d.setDate(d.getDate()+1);
+  return localDate(d);
+}
+
+function toMin(time) {
+  const [h,m] = time.split(":").map(Number);
+  return h*60+m;
+}
+
+function dateTimeMs(date,time) {
+  return new Date(`${date}T${time}:00`).getTime();
+}
+
+function pad(n) {
+  return String(n).padStart(2,"0");
 }
 
 function loadRecords() {
@@ -599,6 +777,88 @@ function formatDate(date) {
   });
 }
 
+function intervalText(minutes) {
+  const hours = Math.floor(minutes/60);
+  const mins = minutes%60;
+
+  if(hours>0 && mins>0) return `${hours} sa. ${mins} dk.`;
+  if(hours>0) return `${hours} sa.`;
+  return `${mins} dk.`;
+}
+
+function compactDuration(minutes) {
+  if(minutes <= 0) return "0";
+  const hours = Math.floor(minutes/60);
+  const mins = minutes%60;
+
+  if(hours>0 && mins>0) return `${hours}s ${mins}dk`;
+  if(hours>0) return `${hours}s`;
+  return `${mins}dk`;
+}
+
+/* ---------- Uyku hesapları ---------- */
+
+function sleepMinutes(start,end) {
+  const s = toMin(start);
+  const e = toMin(end);
+  return e > s ? e-s : e+1440-s;
+}
+
+/* Bir uyku kaydının seçili güne düşen dakikası (gece yarısını aşan uykular için) */
+
+function sleepOverlap(r) {
+  const start = dateTimeMs(r.date,r.time);
+  const end = dateTimeMs(r.endDate,r.endTime);
+  const dayStart = dateTimeMs(selectedDate,"00:00");
+  const dayEnd = dateTimeMs(nextDate(selectedDate),"00:00");
+
+  const overlap = Math.min(end,dayEnd) - Math.max(start,dayStart);
+  return Math.max(0,Math.round(overlap/60000));
+}
+
+function updateSleepPreview() {
+  const start = document.getElementById("sleepStart").value;
+  const end = document.getElementById("sleepEnd").value;
+  const preview = document.getElementById("sleepPreview");
+
+  if(!start || !end) {
+    preview.innerHTML = "Saatleri seçince toplam uyku süresi burada görünür.";
+    return;
+  }
+
+  if(start === end) {
+    preview.innerHTML = "Başlangıç ve bitiş saati aynı olamaz.";
+    return;
+  }
+
+  const minutes = sleepMinutes(start,end);
+  const crosses = toMin(end) <= toMin(start);
+
+  preview.innerHTML =
+    `Toplam uyku: ${intervalText(minutes)}` +
+    (crosses ? "<small>Uyanma saati ertesi güne denk geliyor</small>" : "");
+}
+
+/* ---------- Meme seçimi ---------- */
+
+function pickSide(side) {
+  selectedSide = side;
+  document.getElementById("sideLeft").classList.toggle("active",side==="left");
+  document.getElementById("sideRight").classList.toggle("active",side==="right");
+}
+
+function lastUsedSide() {
+  const withSide = records
+    .filter(r => r.type === "feed" && r.side)
+    .sort((a,b) =>
+      (a.date+a.time).localeCompare(b.date+b.time) || (a.created||0)-(b.created||0)
+    );
+
+  return withSide.length ? withSide[withSide.length-1].side : null;
+}
+
+/* ---------- Pencere ---------- */
+
 function openModal(type) {
   activeType = type;
   const info = types[type];
@@ -608,37 +868,69 @@ function openModal(type) {
 
   const now = new Date();
   const isToday = selectedDate === localDate(now);
+  const nowMinutes = now.getHours()*60+now.getMinutes();
 
-  const time = isToday
-    ? `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`
-    : "12:00";
-
-  const timeInput = document.getElementById("timeInput");
-  timeInput.value = time;
-
+  const timeArea = document.getElementById("timeArea");
+  const sideArea = document.getElementById("sideArea");
   const durationArea = document.getElementById("durationArea");
+  const sleepArea = document.getElementById("sleepArea");
+  const timeInput = document.getElementById("timeInput");
 
-  if(type === "feed") {
-    durationArea.style.display = "block";
-    durationInput.value = "";
+  timeArea.style.display = "none";
+  sideArea.style.display = "none";
+  durationArea.style.display = "none";
+  sleepArea.style.display = "none";
+
+  if(type === "sleep") {
+    sleepArea.style.display = "block";
+
+    const endMin = isToday ? nowMinutes : 7*60;
+    const startMin = isToday ? Math.max(0,nowMinutes-60) : 21*60;
+
+    document.getElementById("sleepStart").value =
+      `${pad(Math.floor(startMin/60))}:${pad(startMin%60)}`;
+    document.getElementById("sleepEnd").value =
+      `${pad(Math.floor(endMin/60))}:${pad(endMin%60)}`;
+
+    updateSleepPreview();
   } else {
-    durationArea.style.display = "none";
+    timeArea.style.display = "block";
+
+    timeInput.value = isToday
+      ? `${pad(now.getHours())}:${pad(now.getMinutes())}`
+      : "12:00";
+
+    if(type === "feed") {
+      sideArea.style.display = "block";
+      durationArea.style.display = "block";
+      durationInput.value = "";
+
+      selectedSide = null;
+      pickSide(null);
+
+      const last = lastUsedSide();
+      document.getElementById("sideHint").textContent = last
+        ? `Son beslenmede kullanılan: ${sideLabels[last]}`
+        : "";
+    }
   }
 
   document.getElementById("modalBg").classList.add("open");
 
-  // Yerel saat seçiciyi açmaya hazırla.
-  setTimeout(() => {
-    timeInput.focus();
+  // Yerel saat seçiciyi açmaya hazırla (uyku penceresinde iki saat olduğu için açılmaz).
+  if(type !== "sleep") {
+    setTimeout(() => {
+      timeInput.focus();
 
-    if(typeof timeInput.showPicker === "function") {
-      try {
-        timeInput.showPicker();
-      } catch(e) {
-        // Kullanıcı saat alanına dokunarak seçiciyi açabilir.
+      if(typeof timeInput.showPicker === "function") {
+        try {
+          timeInput.showPicker();
+        } catch(e) {
+          // Kullanıcı saat alanına dokunarak seçiciyi açabilir.
+        }
       }
-    }
-  },150);
+    },150);
+  }
 }
 
 function closeModal() {
@@ -649,17 +941,76 @@ function outsideClose(event) {
   if(event.target.id === "modalBg") closeModal();
 }
 
+function newId() {
+  return (typeof crypto !== "undefined" && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : String(Date.now()) + Math.random();
+}
+
 function saveRecord() {
+  const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  /* UYKU */
+  if(activeType === "sleep") {
+    const start = document.getElementById("sleepStart").value;
+    const end = document.getElementById("sleepEnd").value;
+
+    if(!timeRe.test(start) || !timeRe.test(end)) {
+      alert("Lütfen uykuya dalma ve uyanma saatlerini seçin.");
+      return;
+    }
+
+    if(start === end) {
+      alert("Uykuya dalma ve uyanma saati aynı olamaz.");
+      return;
+    }
+
+    const minutes = sleepMinutes(start,end);
+
+    if(minutes > 16*60 &&
+       !confirm(`Toplam uyku ${intervalText(minutes)} görünüyor. Kaydedilsin mi?`)) {
+      return;
+    }
+
+    const crosses = toMin(end) <= toMin(start);
+
+    records.push({
+      id:newId(),
+      type:"sleep",
+      date:selectedDate,
+      time:start,
+      endDate:crosses ? nextDate(selectedDate) : selectedDate,
+      endTime:end,
+      duration:minutes,
+      created:Date.now()
+    });
+
+    saveStorage();
+    closeModal();
+    render();
+    showToast("Uyku kaydı eklendi ♡");
+    return;
+  }
+
+  /* DİĞER KAYITLAR */
   const time = document.getElementById("timeInput").value;
 
-  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+  if(!timeRe.test(time)) {
     alert("Lütfen geçerli bir saat seçin.");
     return;
   }
 
   let duration = null;
+  let side = null;
 
   if(activeType === "feed") {
+    if(selectedSide !== "left" && selectedSide !== "right") {
+      alert("Lütfen sol veya sağ memeyi seçin.");
+      return;
+    }
+
+    side = selectedSide;
+
     const value = durationInput.value;
 
     if(value === "" || !Number.isInteger(Number(value)) ||
@@ -671,18 +1022,18 @@ function saveRecord() {
     duration = Number(value);
   }
 
-  const id = (typeof crypto !== "undefined" && crypto.randomUUID)
-    ? crypto.randomUUID()
-    : String(Date.now()) + Math.random();
-
-  records.push({
-    id,
+  const record = {
+    id:newId(),
     type:activeType,
     date:selectedDate,
     time,
     duration,
     created:Date.now()
-  });
+  };
+
+  if(side) record.side = side;
+
+  records.push(record);
 
   saveStorage();
   closeModal();
@@ -712,20 +1063,20 @@ function showToast(message) {
 }
 
 function getRecords(type) {
+  if(type === "sleep") {
+    return records
+      .filter(r => r.type === "sleep" && r.endDate && r.endTime &&
+                   sleepOverlap(r) > 0)
+      .sort((a,b) =>
+        dateTimeMs(a.date,a.time) - dateTimeMs(b.date,b.time)
+      );
+  }
+
   return records
     .filter(r => r.date === selectedDate && r.type === type)
     .sort((a,b) =>
       a.time.localeCompare(b.time) || a.id.localeCompare(b.id)
     );
-}
-
-function intervalText(minutes) {
-  const hours = Math.floor(minutes/60);
-  const mins = minutes%60;
-
-  if(hours>0 && mins>0) return `${hours} sa. ${mins} dk.`;
-  if(hours>0) return `${hours} sa.`;
-  return `${mins} dk.`;
 }
 
 function renderSection(type) {
@@ -743,26 +1094,50 @@ function renderSection(type) {
 
   container.innerHTML = items.map((r,index) => {
     let interval = "";
-
-    if(type === "feed" && index>0) {
-      const previous = items[index-1];
-
-      const [h1,m1] = previous.time.split(":").map(Number);
-      const [h2,m2] = r.time.split(":").map(Number);
-
-      const diff = (h2*60+m2)-(h1*60+m1);
-
-      if(diff>=0) {
-        interval = `<span class="interval">${intervalText(diff)}</span>`;
-      }
-    }
-
+    let timeLine = r.time;
     let detail = "";
 
     if(type === "feed") {
-      detail = r.duration
-        ? `Beslenme süresi: ${r.duration} dakika`
+      if(index>0) {
+        const previous = items[index-1];
+        const diff = toMin(r.time) - toMin(previous.time);
+
+        if(diff>=0) {
+          interval = `<span class="interval">${intervalText(diff)}</span>`;
+        }
+      }
+
+      const chip = r.side
+        ? `<span class="chip ${r.side}">${r.side === "left" ? "Sol" : "Sağ"}</span>`
+        : "";
+
+      timeLine = `${r.time} ${chip}`;
+
+      const durationText = r.duration
+        ? `${r.duration} dakika`
         : "Süre belirtilmemiş";
+
+      detail = r.side
+        ? `${sideLabels[r.side]} · ${durationText}`
+        : `Beslenme süresi: ${durationText}`;
+
+    } else if(type === "sleep") {
+      timeLine = `${r.time} → ${r.endTime}`;
+
+      const notes = [];
+
+      if(r.date < selectedDate) notes.push("Önceki günde başladı");
+      if(r.endDate > selectedDate) notes.push("Ertesi güne sürüyor");
+
+      const todayPart = sleepOverlap(r);
+
+      if(todayPart !== r.duration) {
+        notes.push(`Bu güne ait: ${intervalText(todayPart)}`);
+      }
+
+      detail = notes.length ? notes.join(" · ") : "Uyku kaydı";
+      interval = `<span class="interval sleep">${intervalText(r.duration)}</span>`;
+
     } else {
       detail = "Günlük kayıt";
     }
@@ -772,7 +1147,7 @@ function renderSection(type) {
         <div class="record-left">
           <div class="record-icon ${type}">${types[type].icon}</div>
           <div>
-            <div class="record-time">${r.time}</div>
+            <div class="record-time">${timeLine}</div>
             <div class="record-detail">${detail}</div>
           </div>
         </div>
@@ -788,6 +1163,43 @@ function renderSection(type) {
       </div>
     `;
   }).join("");
+}
+
+function renderFeedSides() {
+  const items = getRecords("feed");
+  const left = items.filter(r => r.side === "left").length;
+  const right = items.filter(r => r.side === "right").length;
+  const box = document.getElementById("feedSides");
+
+  if(left + right === 0) {
+    box.classList.remove("show");
+    box.innerHTML = "";
+    return;
+  }
+
+  box.classList.add("show");
+  box.innerHTML =
+    `<span class="chip left">Sol meme: ${left}</span>` +
+    `<span class="chip right">Sağ meme: ${right}</span>`;
+}
+
+function renderSleepSummary() {
+  const items = getRecords("sleep");
+  const total = items.reduce((sum,r) => sum + sleepOverlap(r),0);
+  const box = document.getElementById("sleepSummary");
+
+  document.getElementById("sleepTotalStat").textContent =
+    compactDuration(total);
+
+  if(total === 0) {
+    box.classList.remove("show");
+    box.innerHTML = "";
+    return;
+  }
+
+  box.classList.add("show");
+  box.innerHTML =
+    `<span class="interval sleep">Günlük toplam uyku: ${intervalText(total)}</span>`;
 }
 
 function render() {
@@ -809,8 +1221,12 @@ function render() {
     getRecords("stool").length;
 
   renderSection("feed");
+  renderSection("sleep");
   renderSection("urine");
   renderSection("stool");
+
+  renderFeedSides();
+  renderSleepSummary();
 }
 
 document.addEventListener("keydown",function(e) {
