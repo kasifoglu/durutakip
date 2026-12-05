@@ -190,6 +190,7 @@ header {
 
 .side-tally {
   display:none;
+  flex-wrap:wrap;
   gap:8px;
   margin:-2px 0 10px;
 }
@@ -274,14 +275,28 @@ header {
 
 .chip.left { background:var(--blue); color:var(--blue-dark); }
 .chip.right { background:var(--peach); color:var(--peach-dark); }
+.chip.both { background:var(--green); color:var(--green-dark); }
+
+.edit {
+  border:0;
+  background:transparent;
+  color:#b3bab5;
+  font-size:17px;
+  line-height:1;
+  padding:7px 9px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
 
 .delete {
   border:0;
   background:transparent;
-  color:#c4c9c4;
-  font-size:19px;
-  padding:5px;
+  color:#b3bab5;
+  font-size:22px;
+  line-height:1;
+  padding:7px 9px;
   cursor:pointer;
+  touch-action:manipulation;
 }
 
 .empty {
@@ -395,8 +410,8 @@ footer {
 
 .side-picker {
   display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
   margin-bottom:18px;
 }
 
@@ -407,9 +422,9 @@ footer {
   background:var(--bg);
   color:var(--text);
   border-radius:13px;
-  padding:15px 8px;
+  padding:15px 4px;
   font:inherit;
-  font-size:14px;
+  font-size:13px;
   font-weight:650;
   cursor:pointer;
 }
@@ -418,6 +433,12 @@ footer {
   background:var(--blue);
   border-color:var(--blue-dark);
   color:var(--blue-dark);
+}
+
+.side-btn.active.both {
+  background:var(--green);
+  border-color:var(--green-dark);
+  color:var(--green-dark);
 }
 
 .side-btn.active.right {
@@ -461,6 +482,10 @@ footer {
 }
 
 .cancel { background:#f1f2ef; color:#777; }
+.danger { background:#c9705f; color:white; }
+
+.confirm-bg { z-index:30; }
+.confirm-modal p { margin-bottom:22px; line-height:1.5; }
 .save { background:#477e6c; color:white; }
 
 .toast {
@@ -598,6 +623,12 @@ footer {
     <h2 id="modalTitle">Kayıt ekle</h2>
     <p id="modalDescription">Kayıt bilgilerini girin.</p>
 
+    <!-- Tarih (yalnızca düzenlerken) -->
+    <div id="dateArea" style="display:none">
+      <label for="recordDate" id="recordDateLabel">Tarih</label>
+      <input type="date" id="recordDate">
+    </div>
+
     <!-- Saat (beslenme, idrar, kaka) -->
     <div id="timeArea">
       <label for="timeInput">Saat</label>
@@ -615,6 +646,8 @@ footer {
       <div class="side-picker">
         <button type="button" class="side-btn left" id="sideLeft"
           onclick="pickSide('left')">Sol meme</button>
+        <button type="button" class="side-btn both" id="sideBoth"
+          onclick="pickSide('both')">Her ikisi</button>
         <button type="button" class="side-btn right" id="sideRight"
           onclick="pickSide('right')">Sağ meme</button>
       </div>
@@ -647,9 +680,22 @@ footer {
 
     <div class="modal-buttons">
       <button class="cancel" onclick="closeModal()">Vazgeç</button>
-      <button class="save" onclick="saveRecord()">Kaydet</button>
+      <button class="save" id="saveBtn" onclick="saveRecord()">Kaydet</button>
     </div>
 
+  </div>
+</div>
+
+<!-- ONAY PENCERESİ -->
+
+<div class="modal-bg confirm-bg" id="confirmBg" onclick="confirmOutside(event)">
+  <div class="modal confirm-modal">
+    <h2 id="confirmTitle">Emin misiniz?</h2>
+    <p id="confirmText"></p>
+    <div class="modal-buttons">
+      <button class="cancel" onclick="closeConfirm()">Vazgeç</button>
+      <button class="danger" id="confirmYes">Sil</button>
+    </div>
   </div>
 </div>
 
@@ -663,6 +709,7 @@ let records = loadRecords();
 let selectedDate = localDate(new Date());
 let activeType = "feed";
 let selectedSide = null;
+let editingId = null;
 
 const types = {
   feed: {
@@ -687,7 +734,8 @@ const types = {
   }
 };
 
-const sideLabels = { left:"Sol meme", right:"Sağ meme" };
+const sideLabels = { left:"Sol meme", right:"Sağ meme", both:"Her iki meme" };
+const sideShort = { left:"Sol", right:"Sağ", both:"İkisi" };
 
 /* 1-60 dakika seçeneklerini oluştur */
 
@@ -845,6 +893,7 @@ function pickSide(side) {
   selectedSide = side;
   document.getElementById("sideLeft").classList.toggle("active",side==="left");
   document.getElementById("sideRight").classList.toggle("active",side==="right");
+  document.getElementById("sideBoth").classList.toggle("active",side==="both");
 }
 
 function lastUsedSide() {
@@ -859,57 +908,88 @@ function lastUsedSide() {
 
 /* ---------- Pencere ---------- */
 
-function openModal(type) {
+function openModal(type,id) {
+  const editing = id ? records.find(r => r.id === id) : null;
+  if(id && !editing) return;
+
   activeType = type;
+  editingId = editing ? editing.id : null;
+
   const info = types[type];
 
-  document.getElementById("modalTitle").textContent = info.title;
-  document.getElementById("modalDescription").textContent = info.description;
+  document.getElementById("modalTitle").textContent = editing
+    ? info.title.replace(" kaydı"," kaydını düzenle")
+    : info.title;
+
+  document.getElementById("modalDescription").textContent = editing
+    ? "Bilgileri güncelleyip kaydedin."
+    : info.description;
+
+  document.getElementById("saveBtn").textContent = editing ? "Güncelle" : "Kaydet";
 
   const now = new Date();
   const isToday = selectedDate === localDate(now);
   const nowMinutes = now.getHours()*60+now.getMinutes();
 
+  const dateArea = document.getElementById("dateArea");
   const timeArea = document.getElementById("timeArea");
   const sideArea = document.getElementById("sideArea");
   const durationArea = document.getElementById("durationArea");
   const sleepArea = document.getElementById("sleepArea");
   const timeInput = document.getElementById("timeInput");
 
+  dateArea.style.display = editing ? "block" : "none";
   timeArea.style.display = "none";
   sideArea.style.display = "none";
   durationArea.style.display = "none";
   sleepArea.style.display = "none";
 
+  if(editing) {
+    document.getElementById("recordDate").value = editing.date;
+    document.getElementById("recordDateLabel").textContent =
+      type === "sleep" ? "Uykuya dalma tarihi" : "Tarih";
+  }
+
   if(type === "sleep") {
     sleepArea.style.display = "block";
 
-    const endMin = isToday ? nowMinutes : 7*60;
-    const startMin = isToday ? Math.max(0,nowMinutes-60) : 21*60;
+    if(editing) {
+      document.getElementById("sleepStart").value = editing.time;
+      document.getElementById("sleepEnd").value = editing.endTime;
+    } else {
+      const endMin = isToday ? nowMinutes : 7*60;
+      const startMin = isToday ? Math.max(0,nowMinutes-60) : 21*60;
 
-    document.getElementById("sleepStart").value =
-      `${pad(Math.floor(startMin/60))}:${pad(startMin%60)}`;
-    document.getElementById("sleepEnd").value =
-      `${pad(Math.floor(endMin/60))}:${pad(endMin%60)}`;
+      document.getElementById("sleepStart").value =
+        `${pad(Math.floor(startMin/60))}:${pad(startMin%60)}`;
+      document.getElementById("sleepEnd").value =
+        `${pad(Math.floor(endMin/60))}:${pad(endMin%60)}`;
+    }
 
     updateSleepPreview();
   } else {
     timeArea.style.display = "block";
 
-    timeInput.value = isToday
-      ? `${pad(now.getHours())}:${pad(now.getMinutes())}`
-      : "12:00";
+    if(editing) {
+      timeInput.value = editing.time;
+    } else {
+      timeInput.value = isToday
+        ? `${pad(now.getHours())}:${pad(now.getMinutes())}`
+        : "12:00";
+    }
 
     if(type === "feed") {
       sideArea.style.display = "block";
       durationArea.style.display = "block";
-      durationInput.value = "";
 
-      selectedSide = null;
-      pickSide(null);
+      durationInput.value = (editing && editing.duration)
+        ? String(editing.duration)
+        : "";
+
+      pickSide(editing && editing.side ? editing.side : null);
 
       const last = lastUsedSide();
-      document.getElementById("sideHint").textContent = last
+      document.getElementById("sideHint").textContent = (!editing && last)
         ? `Son beslenmede kullanılan: ${sideLabels[last]}`
         : "";
     }
@@ -917,8 +997,8 @@ function openModal(type) {
 
   document.getElementById("modalBg").classList.add("open");
 
-  // Yerel saat seçiciyi açmaya hazırla (uyku penceresinde iki saat olduğu için açılmaz).
-  if(type !== "sleep") {
+  // Yeni kayıtta yerel saat seçiciyi açmaya hazırla (uyku ve düzenlemede açılmaz).
+  if(type !== "sleep" && !editing) {
     setTimeout(() => {
       timeInput.focus();
 
@@ -935,6 +1015,7 @@ function openModal(type) {
 
 function closeModal() {
   document.getElementById("modalBg").classList.remove("open");
+  editingId = null;
 }
 
 function outsideClose(event) {
@@ -949,6 +1030,22 @@ function newId() {
 
 function saveRecord() {
   const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+  const editing = editingId ? records.find(r => r.id === editingId) : null;
+
+  let date = selectedDate;
+
+  if(editing) {
+    date = document.getElementById("recordDate").value;
+
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      alert("Lütfen geçerli bir tarih seçin.");
+      return;
+    }
+  }
+
+  let data;
+  let toast;
+  let confirmMessage = null;
 
   /* UYKU */
   if(activeType === "sleep") {
@@ -967,87 +1064,129 @@ function saveRecord() {
 
     const minutes = sleepMinutes(start,end);
 
-    if(minutes > 16*60 &&
-       !confirm(`Toplam uyku ${intervalText(minutes)} görünüyor. Kaydedilsin mi?`)) {
-      return;
+    if(minutes > 16*60) {
+      confirmMessage = `Toplam uyku ${intervalText(minutes)} görünüyor. Kaydedilsin mi?`;
     }
 
     const crosses = toMin(end) <= toMin(start);
 
-    records.push({
-      id:newId(),
-      type:"sleep",
-      date:selectedDate,
+    data = {
+      date,
       time:start,
-      endDate:crosses ? nextDate(selectedDate) : selectedDate,
+      endDate:crosses ? nextDate(date) : date,
       endTime:end,
-      duration:minutes,
-      created:Date.now()
-    });
+      duration:minutes
+    };
+
+    toast = editing ? "Uyku kaydı güncellendi ♡" : "Uyku kaydı eklendi ♡";
+
+  } else {
+    /* DİĞER KAYITLAR */
+    const time = document.getElementById("timeInput").value;
+
+    if(!timeRe.test(time)) {
+      alert("Lütfen geçerli bir saat seçin.");
+      return;
+    }
+
+    let duration = null;
+    let side = null;
+
+    if(activeType === "feed") {
+      const sideOptional = editing && !editing.side;
+
+      if(!["left","right","both"].includes(selectedSide) && !sideOptional) {
+        alert("Lütfen sol meme, sağ meme veya her ikisini seçin.");
+        return;
+      }
+
+      side = selectedSide;
+
+      const value = durationInput.value;
+
+      if(value === "" || !Number.isInteger(Number(value)) ||
+         Number(value) < 1 || Number(value) > 60) {
+        alert("Lütfen beslenme süresini 1-60 dakika arasında seçin.");
+        return;
+      }
+
+      duration = Number(value);
+    }
+
+    data = { date, time, duration };
+    if(side) data.side = side;
+
+    toast = editing ? "Kayıt güncellendi ♡" : "Kayıt başarıyla eklendi ♡";
+  }
+
+  const type = activeType;
+
+  const commit = function() {
+    if(editing) {
+      delete editing.side;
+      Object.assign(editing,data);
+      selectedDate = date;
+    } else {
+      records.push({
+        id:newId(),
+        type,
+        created:Date.now(),
+        ...data
+      });
+    }
 
     saveStorage();
     closeModal();
     render();
-    showToast("Uyku kaydı eklendi ♡");
-    return;
-  }
-
-  /* DİĞER KAYITLAR */
-  const time = document.getElementById("timeInput").value;
-
-  if(!timeRe.test(time)) {
-    alert("Lütfen geçerli bir saat seçin.");
-    return;
-  }
-
-  let duration = null;
-  let side = null;
-
-  if(activeType === "feed") {
-    if(selectedSide !== "left" && selectedSide !== "right") {
-      alert("Lütfen sol veya sağ memeyi seçin.");
-      return;
-    }
-
-    side = selectedSide;
-
-    const value = durationInput.value;
-
-    if(value === "" || !Number.isInteger(Number(value)) ||
-       Number(value) < 1 || Number(value) > 60) {
-      alert("Lütfen beslenme süresini 1-60 dakika arasında seçin.");
-      return;
-    }
-
-    duration = Number(value);
-  }
-
-  const record = {
-    id:newId(),
-    type:activeType,
-    date:selectedDate,
-    time,
-    duration,
-    created:Date.now()
+    showToast(toast);
   };
 
-  if(side) record.side = side;
-
-  records.push(record);
-
-  saveStorage();
-  closeModal();
-  render();
-  showToast("Kayıt başarıyla eklendi ♡");
+  if(confirmMessage) {
+    askConfirm("Uzun uyku",confirmMessage,"Kaydet",commit);
+  } else {
+    commit();
+  }
 }
 
-function deleteRecord(id) {
-  if(!confirm("Bu kaydı silmek istiyor musunuz?")) return;
+/* Sayfa içi onay penceresi (tarayıcı confirm() penceresi bazı cihazlarda çalışmıyor) */
 
-  records = records.filter(r => r.id !== id);
-  saveStorage();
-  render();
-  showToast("Kayıt silindi");
+let confirmAction = null;
+
+function askConfirm(title,text,yesLabel,action) {
+  confirmAction = action;
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmText").textContent = text;
+  document.getElementById("confirmYes").textContent = yesLabel;
+  document.getElementById("confirmBg").classList.add("open");
+}
+
+function closeConfirm() {
+  document.getElementById("confirmBg").classList.remove("open");
+  confirmAction = null;
+}
+
+function confirmOutside(event) {
+  if(event.target.id === "confirmBg") closeConfirm();
+}
+
+document.getElementById("confirmYes").addEventListener("click",function() {
+  const action = confirmAction;
+  closeConfirm();
+  if(action) action();
+});
+
+function deleteRecord(id) {
+  askConfirm(
+    "Kaydı sil",
+    "Bu kaydı silmek istediğinize emin misiniz?",
+    "Sil",
+    function() {
+      records = records.filter(r => r.id !== id);
+      saveStorage();
+      render();
+      showToast("Kayıt silindi");
+    }
+  );
 }
 
 function showToast(message) {
@@ -1108,7 +1247,7 @@ function renderSection(type) {
       }
 
       const chip = r.side
-        ? `<span class="chip ${r.side}">${r.side === "left" ? "Sol" : "Sağ"}</span>`
+        ? `<span class="chip ${r.side}">${sideShort[r.side]}</span>`
         : "";
 
       timeLine = `${r.time} ${chip}`;
@@ -1155,6 +1294,11 @@ function renderSection(type) {
         <div class="record-right">
           ${interval}
           <button
+            class="edit"
+            onclick="openModal('${type}','${r.id}')"
+            aria-label="Kaydı düzenle"
+          >✎</button>
+          <button
             class="delete"
             onclick="deleteRecord('${r.id}')"
             aria-label="Kaydı sil"
@@ -1169,9 +1313,10 @@ function renderFeedSides() {
   const items = getRecords("feed");
   const left = items.filter(r => r.side === "left").length;
   const right = items.filter(r => r.side === "right").length;
+  const both = items.filter(r => r.side === "both").length;
   const box = document.getElementById("feedSides");
 
-  if(left + right === 0) {
+  if(left + right + both === 0) {
     box.classList.remove("show");
     box.innerHTML = "";
     return;
@@ -1180,6 +1325,7 @@ function renderFeedSides() {
   box.classList.add("show");
   box.innerHTML =
     `<span class="chip left">Sol meme: ${left}</span>` +
+    `<span class="chip both">Her ikisi: ${both}</span>` +
     `<span class="chip right">Sağ meme: ${right}</span>`;
 }
 
@@ -1230,7 +1376,13 @@ function render() {
 }
 
 document.addEventListener("keydown",function(e) {
-  if(e.key === "Escape") closeModal();
+  if(e.key === "Escape") {
+    if(document.getElementById("confirmBg").classList.contains("open")) {
+      closeConfirm();
+    } else {
+      closeModal();
+    }
+  }
 });
 
 render();
